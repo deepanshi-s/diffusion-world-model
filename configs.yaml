@@ -1,0 +1,21 @@
+num_emb : 384
+num_heads : 3
+head_size : 128
+num_dit_blocks: 8
+patch_size: 4
+input_size: [3, 32, 32]
+num_classes: 10
+
+dataset_dir: ''
+
+
+num_time_steps: 1000
+batch_size: 64
+loss_iters: 100
+lr: 0.0001 #1e-4
+weight_decay: 0
+ema_decay: 0.999
+num_mini_batch: 4
+max_iter: 4800
+val_loss_compute_step: 1000
+samples_per_class: 8

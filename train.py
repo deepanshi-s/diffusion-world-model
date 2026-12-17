@@ -146,6 +146,7 @@ def main(args):
     num_mini_batch = config['num_mini_batch']
     mini_batch_training_loss = 0.0
     best_val_loss = torch.inf
+    total_samples = config['samples_per_class'] * config['num_classes']
     x_T = torch.randn((total_samples, c, h, w), device=device)
 
     for i in range(num_iterations):

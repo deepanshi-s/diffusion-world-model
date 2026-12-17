@@ -22,8 +22,25 @@ class DDPM:
         alpha_t = 1 - beta_t
         alpha_dash = torch.cumprod(alpha_t, 0)
 
-        self.mean_coeff = torch.sqrt(alpha_dash).to(device)
-        self.std_coeff = torch.sqrt(1 - alpha_dash).to(device)
+        mean_coeff = torch.sqrt(alpha_dash)
+        std_coeff = torch.sqrt(1 - alpha_dash)
+
+        num = 1 - alpha_t
+        denm = std_coeff * torch.sqrt(alpha_t)
+
+        self.model_op_coeff = (-1 * num/denm).to(device)
+        self.model_ip_coeff = (1/torch.sqrt(alpha_t)).to(device)
+
+        alpha_dash_prev = torch.cat([torch.ones(1), alpha_dash[:-1]]) 
+
+        num = 1 - alpha_dash_prev
+        denm = 1 - alpha_dash
+
+        self.mean_coeff = mean_coeff.to(device)
+        self.std_coeff = std_coeff.to(device)
+
+        self.noise_coeff = torch.sqrt(beta_t * num/denm).to(device)
+
 
     def __call__(self, x:torch.tensor, label:torch.tensor):
         """
@@ -45,4 +62,14 @@ class DDPM:
         return x_t, e_t, sampled_steps
 
 
+    def sample_generate(self, x_t, e_theta, sampled_steps):
+        batch_size, channels, h, w = x_t.shape
+        z = torch.randn((batch_size, channels, h, w), device=self.device)
+        a = self.model_ip_coeff[sampled_steps].unsqueeze(-1).unsqueeze(-1).unsqueeze(-1)
+        b = self.model_op_coeff[sampled_steps].unsqueeze(-1).unsqueeze(-1).unsqueeze(-1)
+        c = self.noise_coeff[sampled_steps].unsqueeze(-1).unsqueeze(-1).unsqueeze(-1)
+
+        x_t_1 = x_t * a  + e_theta * b + c * z
+
+        return x_t_1
 

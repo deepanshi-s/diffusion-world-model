@@ -25,7 +25,7 @@ class DDPM:
         self.mean_coeff = torch.sqrt(alpha_dash).to(device)
         self.std_coeff = torch.sqrt(1 - alpha_dash).to(device)
 
-    def forward(self, x:torch.tensor, label:torch.tensor):
+    def __call__(self, x:torch.tensor, label:torch.tensor):
         """
         x: (b, c, h, w)
         label:(b,)

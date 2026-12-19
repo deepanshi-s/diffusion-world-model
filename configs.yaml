@@ -20,3 +20,7 @@ max_iter: 200
 val_loss_compute_step: 100
 samples_per_class: 8
 checkpoint_step: 10000
+
+#ddim
+stride: 20
+eta: 0.1

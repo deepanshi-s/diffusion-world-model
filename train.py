@@ -49,19 +49,19 @@ def save_sample_grid(samples, opt_step, out_dir, nrow, run=None):
 
 
 @torch.no_grad()
-def generate_samples(x_T, generation_shape, device, total_steps, num_classes, samples_per_class, model, ddpm):
+def generate_samples(x_T, generation_shape, device, total_steps, num_classes, samples_per_class, model, sampler, sampler_stride=-1):
     c, h, w = generation_shape
     total_samples = samples_per_class * num_classes
     labels = torch.arange(num_classes, device=device).expand(samples_per_class, num_classes).flatten()
     model.eval()
     curr_sample = x_T
 
-    for i in range(total_steps - 1, -1, -1):
+    for i in range(total_steps - 1, -1, sampler_stride):
         t = torch.tensor([i] * total_samples, device=device)
         with torch.amp.autocast("cuda", dtype=torch.float16, enabled=(device == "cuda")):
             e_theta = model(curr_sample, labels, t + 1)
 
-        curr_sample = ddpm.sample_generate(curr_sample, e_theta, t)
+        curr_sample = sampler.sample_generate(curr_sample, e_theta, t)
     
     model.train()
     return curr_sample

@@ -2,7 +2,7 @@ import os
 import argparse
 from loguru import logger
 from dit import Dit
-from sampler import DDPM
+from sampler import DDPM, DDIM
 from dataloader import get_dataloader
 import yaml
 import torch
@@ -89,11 +89,13 @@ def main(args):
     ddpm = DDPM(config['num_time_steps'], device)
     ddim = DDIM(config['num_time_steps'], config['stride'], device, config['eta'])
 
+    total_samples = config['samples_per_class'] * config['num_classes']
+    c, h, w = config['input_size']
     x_T = torch.randn((total_samples, c, h, w), device=device)
     ddpm_sample_gen = generate_samples(x_T, config['input_size'], device, config['num_time_steps'], config['num_classes'], config['samples_per_class'], ema_model, ddpm)
-    save_sample_grid(ddpm_sample_gen, opt_step, out_dir=os.path.join(_workspace, "samples/ddpm"), nrow=config['num_classes'])
-    ddim_sample_gen = generate_samples(x_T, config['input_size'], device, config['num_time_steps'], config['num_classes'], config['samples_per_class'], ema_model, ddim, config['stride'])
-    save_sample_grid(ddim_sample_gen, opt_step, out_dir=os.path.join(_workspace, "samples/ddim"), nrow=config['num_classes'])
+    save_sample_grid(ddpm_sample_gen, 0, out_dir=os.path.join(_workspace, "samples/ddpm"), nrow=config['num_classes'])
+    ddim_sample_gen = generate_samples(x_T, config['input_size'], device, config['num_time_steps'], config['num_classes'], config['samples_per_class'], ema_model, ddim, -1*config['stride'])
+    save_sample_grid(ddim_sample_gen, 0, out_dir=os.path.join(_workspace, "samples/ddim"), nrow=config['num_classes'])
 
 if __name__ == "__main__":
     arguments = parse_args()

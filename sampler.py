@@ -1,7 +1,6 @@
 import torch
 import torch.nn as nn
 
-
 class DDPM:
     def __init__(self,
         total_steps: int,
@@ -118,17 +117,16 @@ class DDIM:
         s2 = torch.sqrt(1 - self.alpha_dash[sampled_steps]/self.alpha_dash[next_sampled_steps]).to(self.device)
         sigma = s1 * s2 * self.eta         ## sigma or variance
 
-        num = self.alpha_dash_sqrt[next_sampled_steps]
-        denm = self.alpha_dash_sqrt[sampled_steps] 
-
-        a = (num/denm).unsqueeze(-1).unsqueeze(-1).unsqueeze(-1) # coefficient of x_t
-
-        # coefficient of e_theta
-        b1 = self.alpha_dash_sqrt[next_sampled_steps] * self.alpha_dash_sqrt_diff[sampled_steps]/self.alpha_dash_sqrt[sampled_steps]
-        b2 = torch.sqrt(self.alpha_dash_sqrt_diff[next_sampled_steps]**2  - sigma**2).to(self.device)
-        b = (b1 - b2).unsqueeze(-1).unsqueeze(-1).unsqueeze(-1)
-
-        x_s = a * x_t - b * e_theta + sigma.unsqueeze(-1).unsqueeze(-1).unsqueeze(-1) * z
+        num = x_t - self.alpha_dash_sqrt_diff[sampled_steps].unsqueeze(-1).unsqueeze(-1).unsqueeze(-1) * e_theta
+        denm = self.alpha_dash_sqrt[sampled_steps].unsqueeze(-1).unsqueeze(-1).unsqueeze(-1)
         
+        x_0_dash = num/denm
+        x_0_dash = torch.clamp(x_0_dash, -1, 1)
+
+
+        a = self.alpha_dash_sqrt[next_sampled_steps].unsqueeze(-1).unsqueeze(-1).unsqueeze(-1)
+        b = torch.sqrt(self.alpha_dash_sqrt_diff[next_sampled_steps]**2  - sigma**2).to(self.device)
+
+        x_s = a * x_0_dash + b.unsqueeze(-1).unsqueeze(-1).unsqueeze(-1) * e_theta + sigma.unsqueeze(-1).unsqueeze(-1).unsqueeze(-1) * z
 
         return x_s

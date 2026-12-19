@@ -4,9 +4,28 @@ A class-conditional **Diffusion Transformer (DiT)** trained from scratch on CIFA
 
 This repo is the image-diffusion base for later work on video and world models.
 
+
+### Sample progression on training steps with DDPM
+| step 2500 | step 5000 | step 10000 |
+|---|---|---|
+| ![step 2500](samples/samples_step0002500.png) | ![step 5000](samples/samples_step0005000.png) | ![step 10000](samples/samples_step0010000.png) |
+
+| step 40000 | step 60000 | step 97500 |
+|---|---|---|
+| ![step 40000](samples/samples_step0040000.png) | ![step 60000](samples/samples_step0060000.png) | ![step 97500](samples/samples_step0097500.png) |
+
+
+
+## Sample generation with DDPM vs DDIM
 | DDIM, 50 steps | DDPM, 1000 steps |
 |---|---|
 | ![DDIM samples](ddim_sample_gen.png) | ![DDPM samples](ddpm_sample_gen.png) |
+
+Sample generation time comparison
+
+| DDPM| DDIM| 
+|---|---|
+16.5sec | 0.84 sec
 
 *Same EMA checkpoint and the same starting noise `x_T`. One CIFAR-10 class per column (airplane → truck), 8 samples each.*
 

@@ -17,15 +17,17 @@ This repo is the image-diffusion base for later work on video and world models.
 
 
 ## Sample generation with DDPM vs DDIM
+
+| | DDIM | DDPM |
+|---|---|---|
+| **Steps** | 50 | 1000 |
+| **Time (80 samples)** | **0.84 s** | 16.5 s |
+
+**DDIM is 19.7× faster**, matching its 20× fewer network calls.
+
 | DDIM, 50 steps | DDPM, 1000 steps |
 |---|---|
 | ![DDIM samples](ddim_sample_gen.png) | ![DDPM samples](ddpm_sample_gen.png) |
-
-Sample generation time comparison
-
-| DDPM| DDIM| 
-|---|---|
-16.5sec | 0.84 sec
 
 *Same EMA checkpoint and the same starting noise `x_T`. One CIFAR-10 class per column (airplane → truck), 8 samples each.*
 

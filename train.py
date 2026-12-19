@@ -191,20 +191,20 @@ def main(args):
                     "opt_step": opt_step,
                 }
             )
-            if val_loss < best_val_loss:
-                checkpoint_dict = {
-                    'ema_model_state_dict': ema_model.state_dict(),
-                    'model_state_dict': dit_model.state_dict(),
-                    'iter': i,
-                    'optimizer_state_dict': optimizer.state_dict(),
-                    'scaler_state_dict': scaler.state_dict(),
-                }
-                torch.save(checkpoint_dict, os.path.join(_workspace, args.model_save_path))
+        if i % config['checkpoint_step'] == 0:
+            checkpoint_dict = {
+                'ema_model_state_dict': ema_model.state_dict(),
+                'model_state_dict': dit_model.state_dict(),
+                'iter': i,
+                'optimizer_state_dict': optimizer.state_dict(),
+                'scaler_state_dict': scaler.state_dict(),
+            }
+            torch.save(checkpoint_dict, os.path.join(_workspace, args.model_save_path))
 
-                best_val_loss = val_loss
+            best_val_loss = val_loss
 
-                samples_gen = generate_samples(x_T, config['input_size'], device, config['num_time_steps'], config['num_classes'], config['samples_per_class'], ema_model, ddpm)
-                save_sample_grid(samples_gen, opt_step, out_dir=os.path.join(_workspace, "samples"), nrow=config['num_classes'], run=run)
+            samples_gen = generate_samples(x_T, config['input_size'], device, config['num_time_steps'], config['num_classes'], config['samples_per_class'], ema_model, ddpm)
+            save_sample_grid(samples_gen, opt_step, out_dir=os.path.join(_workspace, "samples"), nrow=config['num_classes'], run=run)
 
 
 if __name__ == "__main__":

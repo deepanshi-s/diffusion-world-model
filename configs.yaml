@@ -19,3 +19,4 @@ num_mini_batch: 4
 max_iter: 200
 val_loss_compute_step: 100
 samples_per_class: 8
+checkpoint_step: 10000
